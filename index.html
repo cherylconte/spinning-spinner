@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Number Spinner</title>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      background: #f0f0f0;
+      font-family: sans-serif;
+    }
+    #spinner {
+      width: 400px;
+      height: 400px;
+      border-radius: 50%;
+      border: 4px solid #333;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .slice {
+      position: absolute;
+      width: 50%;
+      height: 50%;
+      top: 50%;
+      left: 50%;
+      transform-origin: 0% 0%;
+      clip-path: polygon(0% 0%, 200% 0%, 0% 200%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2em;
+      font-weight: bold;
+      color: #fff;
+    }
+    #spinBtn {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 1.2em;
+      cursor: pointer;
+      border-radius: 8px;
+      border: none;
+      background: #4CAF50;
+      color: white;
+      transition: background 0.3s;
+    }
+    #spinBtn:hover {
+      background: #45a049;
+    }
+    #arrow {
+      width: 0; 
+      height: 0; 
+      border-left: 20px solid transparent;
+      border-right: 20px solid transparent;
+      border-bottom: 30px solid red;
+      position: absolute;
+      top: -40px;
+      left: calc(50% - 20px);
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+  <div id="arrow"></div>
+  <div id="spinner"></div>
+  <button id="spinBtn">Spin</button>
+
+  <script>
+    const spinner = document.getElementById("spinner");
+    const spinBtn = document.getElementById("spinBtn");
+
+    let numbers = Array.from({length: 10}, (_, i) => i); // default 0-9
+    let colors = ["#e74c3c","#3498db","#2ecc71","#9b59b6","#f1c40f","#e67e22",
+                  "#1abc9c","#34495e","#d35400","#7f8c8d"];
+
+    let currentRotation = 0;
+
+    function buildSpinner() {
+      spinner.innerHTML = "";
+      const slices = numbers.length;
+      const angleStep = 360 / slices;
+
+      numbers.forEach((num, i) => {
+        const slice = document.createElement("div");
+        slice.className = "slice";
+        slice.style.background = colors[i % colors.length];
+        slice.style.transform = `rotate(${i * angleStep}deg) skewY(${90 - angleStep}deg)`;
+        slice.innerHTML = `<div style="transform: skewY(-${90 - angleStep}deg) rotate(${angleStep/2}deg);">${num}</div>`;
+        spinner.appendChild(slice);
+      });
+    }
+
+    function spin() {
+      const extra = 360 * 5; // spins
+      const random = Math.floor(Math.random() * 360);
+      currentRotation += extra + random;
+
+      spinner.style.transition = "transform 3s ease-out";
+      spinner.style.transform = `rotate(${currentRotation}deg)`;
+
+      spinner.addEventListener("transitionend", () => {
+        spinner.style.transition = "none";
+        currentRotation %= 360;
+        spinner.style.transform = `rotate(${currentRotation}deg)`;
+      }, {once:true});
+    }
+
+    buildSpinner();
+
+    // Spin button
+    spinBtn.addEventListener("click", spin);
+
+    // Tap/click on spinner itself
+    spinner.addEventListener("click", spin);
+    spinner.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      spin();
+    });
+  </script>
+</body>
+</html>
